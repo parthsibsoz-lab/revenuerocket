@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaming App - Master Admin Panel</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* ===== LOGIN PAGE ===== */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-box h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            background: linear-gradient(45deg, #00dbde, #fc00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .login-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00dbde, #fc00ff);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* ===== MAIN ADMIN PANEL ===== */
+        .admin-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .admin-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, #00dbde, #fc00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: #ff6b6b;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: rgba(0, 0, 0, 0.3);
+            height: calc(100vh - 80px);
+            position: fixed;
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            padding: 15px 30px;
+            color: #a0a0c0;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: rgba(0, 219, 222, 0.2);
+            color: #00dbde;
+            border-left-color: #00dbde;
+        }
+
+        .menu-icon {
+            margin-right: 10px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #00dbde;
+        }
+
+        .card-label {
+            color: #a0a0c0;
+            font-size: 0.9rem;
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 1.5rem;
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #a0a0c0;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #00dbde;
+        }
+
+        /* Ad Settings Grid */
+        .ad-settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .ad-setting-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ad-type {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .ad-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .conversion-box {
+            background: rgba(0, 219, 222, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #00dbde;
+            margin-top: 30px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00dbde, #0093E9);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #FF416C, #FF4B2B);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            text-align: left;
+            color: #00dbde;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .user-row:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .coin-balance {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .add-btn {
+            background: #11998e;
+            color: white;
+        }
+
+        .deduct-btn {
+            background: #FF416C;
+            color: white;
+        }
+
+        .history-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Search Box */
+        .search-box {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 20px;
+        }
+
+        /* Messages */
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .message.success {
+            background: rgba(17, 153, 142, 0.2);
+            color: #38ef7d;
+            border: 1px solid rgba(17, 153, 142, 0.5);
+            display: block;
+        }
+
+        .message.error {
+            background: rgba(255, 65, 108, 0.2);
+            color: #FF416C;
+            border: 1px solid rgba(255, 65, 108, 0.5);
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .ad-settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== LOGIN PAGE ===== -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <h1>🔐 Admin Login</h1>
+            <input type="text" class="login-input" id="username" placeholder="Username" value="admin">
+            <input type="password" class="login-input" id="password" placeholder="Password" value="admin123">
+            <button class="login-btn" onclick="login()">Login to Admin Panel</button>
+            <div class="error-message" id="loginError">Invalid username or password</div>
+        </div>
+    </div>
+
+    <!-- ===== ADMIN PANEL ===== -->
+    <div class="admin-container" id="adminPanel">
+        <!-- Header -->
+        <div class="admin-header">
+            <h1>🎮 Gaming App - Master Control</h1>
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="menu-item active" onclick="showPage('dashboard')">
+                <span class="menu-icon">📊</span> Dashboard
+            </div>
+            <div class="menu-item" onclick="showPage('adSettings')">
+                <span class="menu-icon">⚙</span> Ad Settings
+            </div>
+            <div class="menu-item" onclick="showPage('users')">
+                <span class="menu-icon">👥</span> Users
+            </div>
+            <div class="menu-item" onclick="showPage('payments')">
+                <span class="menu-icon">💰</span> Payments
+            </div>
+            <div class="menu-item" onclick="showPage('history')">
+                <span class="menu-icon">📋</span> Transaction History
+            </div>
+            <div class="menu-item" onclick="showPage('system')">
+                <span class="menu-icon">🔧</span> System Settings
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboardPage">
+                <h2 class="section-title">📊 Dashboard Overview</h2>
+                
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <div class="card-icon">👥</div>
+                        <div class="card-value" id="totalUsers">0</div>
+                        <div class="card-label">Total Users</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">💰</div>
+                        <div class="card-value" id="totalPoints">0</div>
+                        <div class="card-label">Total Points in System</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">⏳</div>
+                        <div class="card-value" id="pendingPayments">0</div>
+                        <div class="card-label">Pending Payments</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon">📈</div>
+                        <div class="card-value" id="todayEarnings">0</div>
+                        <div class="card-label">Points Earned Today</div>
+                    </div>
+                </div>
+
+                <h2 class="section-title">🚀 Quick Actions</h2>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="showPage('adSettings')">⚙ Configure Ad Scores</button>
+                    <button class="btn btn-success" onclick="showPage('users')">👥 Manage Users</button>
+                    <button class="btn btn-danger" onclick="exportAllData()">📊 Export All Data</button>
+                </div>
+            </div>
+
+            <!-- Ad Settings Page -->
+            <div class="page" id="adSettingsPage">
+                <h2 class="section-title">⚙ Ad Settings Configuration</h2>
+                
+                <div class="message" id="adSettingsMessage"></div>
+                
+                <h3 style="margin: 20px 0 15px; color: #00dbde;">📱 Set Score Per Ad Type</h3>
+                <p style="color: #a0a0c0; margin-bottom: 20px;">Set how much SCORE users earn for each ad type. Score converts to Points.</p>
+                
+                <div class="ad-settings-grid">
+                    <div class="ad-setting-card">
+                        <div class="ad-type">
+                            <span class="ad-icon">🎬</span> Rewarded Video Ad
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Score per ad:</label>
+                            <input type="number" class="form-control" id="rewardedScore" step="0.01" min="0" value="0">
+                            <small style="color: #a0a0c0; font-size: 0.8rem;">Users watch full video to earn</small>
+                        </div>
+                    </div>
+                    
+                    <div class="ad-setting-card">
+                        <div class="ad-type">
+                            <span class="ad-icon">📱</span> Interstitial Ad
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Score per ad:</label>
+                            <input type="number" class="form-control" id="interstitialScore" step="0.01" min="0" value="0">
+                            <small style="color: #a0a0c0; font-size: 0.8rem;">Full-screen ads between levels</small>
+                        </div>
+                    </div>
+                    
+                    <div class="ad-setting-card">
+                        <div class="ad-type">
+                            <span class="ad-icon"> anner</span> Banner Ad
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Score per ad:</label>
+                            <input type="number" class="form-control" id="bannerScore" step="0.01" min="0" value="0">
+                            <small style="color: #a0a0c0; font-size: 0.8rem;">Small banner ads at bottom</small>
+                        </div>
+                    </div>
+                    
+                    <div class="ad-setting-card">
+                        <div class="ad-type">
+                            <span class="ad-icon">🎨</span> Native Ad
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Score per ad:</label>
+                            <input type="number" class="form-control" id="nativeScore" step="0.01" min="0" value="0">
+                            <small style="color: #a0a0c0; font-size: 0.8rem;">Custom ads blending with app</small>
+                        </div>
+                    </div>
+                    
+                    <div class="ad-setting-card">
+                        <div class="ad-type">
+                            <span class="ad-icon">⚡</span> Rewarded Interstitial
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Score per ad:</label>
+                            <input type="number" class="form-control" id="rewardedInterstitialScore" step="0.01" min="0" value="0">
+                            <small style="color: #a0a0c0; font-size: 0.8rem;">Hybrid ads with short wait</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="conversion-box">
+                    <h3 style="color: #00dbde; margin-bottom: 15px;">🔄 Score to Points Conversion</h3>
+                    <div class="form-group">
+                        <label class="form-label" style="color: white;">1000 Score = How many Points?</label>
+                        <input type="number" class="form-control" id="scoreToPoints" step="1" min="0" value="0">
+                        <small style="color: #a0a0c0; font-size: 0.8rem;">This converts SCORE (from ads) to POINTS (shown to users)</small>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" style="margin-top: 20px; width: 100%;" onclick="saveAdSettings()">
+                    💾 Save All Ad Settings
+                </button>
+            </div>
+
+            <!-- Users Page -->
+            <div class="page" id="usersPage">
+                <h2 class="section-title">👥 User Management</h2>
+                
+                <div class="message" id="usersMessage"></div>
+                
+                <input type="text" class="search-box" id="userSearch" placeholder="🔍 Search users by name or email..." onkeyup="searchUsers()">
+                
+                <div class="table-container">
+                    <div id="usersTable">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Points</th>
+                                    <th>Score</th>
+                                    <th>Join Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersList">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payments Page -->
+            <div class="page" id="paymentsPage">
+                <h2 class="section-title">💰 Payment Verification</h2>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Points</th>
+                                <th>Request Date</th>
+                                <th>UPI ID</th>
+                                <th>Proof</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsList">
+                            <!-- Payment requests will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- History Page -->
+            <div class="page" id="historyPage">
+                <h2 class="section-title">📋 Transaction History</h2>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>User</th>
+                                <th>Type</th>
+                                <th>Score</th>
+                                <th>Points</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyList">
+                            <!-- History will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- System Settings Page -->
+            <div class="page" id="systemPage">
+                <h2 class="section-title">🔧 System Settings</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Admin Password:</label>
+                    <input type="password" class="form-control" id="adminPassword" placeholder="Enter new password">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Your Contact Info (shown in app):</label>
+                    <textarea class="form-control" id="contactInfo" rows="3" placeholder="Enter your Instagram ID and payment instructions..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Default Daily Ad Limit:</label>
+                    <input type="number" class="form-control" id="dailyLimit" min="0" value="0">
+                </div>
+                
+                <button class="btn btn-primary" onclick="saveSystemSettings()">💾 Save System Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODALS ===== -->
+    <div id="adjustModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: #1a1a2e; padding: 30px; border-radius: 15px; width: 90%; max-width: 400px; border: 1px solid rgba(255,255,255,0.1);">
+            <h3 style="margin-bottom: 20px; color: white;">Adjust User Points</h3>
+            <div id="modalMessage" class="message"></div>
+            <div class="form-group">
+                <label class="form-label">User:</label>
+                <input type="text" class="form-control" id="modalUser" readonly>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Current Points:</label>
+                <input type="text" class="form-control" id="modalCurrentPoints" readonly>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Action:</label>
+                <select class="form-control" id="modalAction">
+                    <option value="add">➕ Add Points</option>
+                    <option value="deduct">➖ Deduct Points</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Amount:</label>
+                <input type="number" class="form-control" id="modalAmount" step="1" min="1">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Reason:</label>
+                <input type="text" class="form-control" id="modalReason" placeholder="Enter reason...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Admin Password:</label>
+                <input type="password" class="form-control" id="modalPassword">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn" onclick="closeModal()" style="flex: 1; background: #555;">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmAdjustment()" style="flex: 1;">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== INITIAL DATA =====
+        let users = [
+            {
+                id: '1',
+                username: 'sohan_example',
+                email: 'sohan@example.com',
+                score: 0,          // Total score earned from ads
+                points: 0,         // Points converted from score
+                joinDate: '2024-01-20',
+                lastActive: 'Just now',
+                transactions: []
+            }
+        ];
+
+        let adSettings = {
+            rewardedScore: 0,
+            interstitialScore: 0,
+            bannerScore: 0,
+            nativeScore: 0,
+            rewardedInterstitialScore: 0,
+            scoreToPoints: 0, // 1000 score = X points
+            contactInfo: 'Contact on Instagram: @your_id\nSend: Profile screenshot + UPI ID',
+            dailyLimit: 0
+        };
+
+        let paymentRequests = [];
+        let allTransactions = [];
+        let currentEditingUser = null;
+        
+        // ===== LOGIN SYSTEM =====
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            // Fixed: Using correct credentials
+            if (username === 'admin' && password === 'admin123') {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadDashboard();
+                loadAdSettings();
+                loadUsers();
+                errorDiv.style.display = 'none';
+            } else {
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        function logout() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+
+        // ===== PAGE NAVIGATION =====
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId + 'Page').classList.add('active');
+            
+            // Update menu
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => item.classList.remove('active'));
+            
+            // Find and activate the clicked menu item
+            for (let item of menuItems) {
+                if (item.textContent.includes(getPageIcon(pageId)) || 
+                    item.textContent.includes(getPageName(pageId))) {
+                    item.classList.add('active');
+                    break;
+                }
+            }
+        }
+
+        function getPageIcon(pageId) {
+            const icons = {
+                dashboard: '📊',
+                adSettings: '⚙',
+                users: '👥',
+                payments: '💰',
+                history: '📋',
+                system: '🔧'
+            };
+            return icons[pageId] || '📄';
+        }
+
+        function getPageName(pageId) {
+            const names = {
+                dashboard: 'Dashboard',
+                adSettings: 'Ad Settings',
+                users: 'Users',
+                payments: 'Payments',
+                history: 'Transaction History',
+                system: 'System Settings'
+            };
+            return names[pageId] || 'Page';
+        }
+
+        // ===== DASHBOARD =====
+        function loadDashboard() {
+            const totalPoints = users.reduce((sum, user) => sum + user.points, 0);
+            const pendingPayments = paymentRequests.filter(p => p.status === 'pending').length;
+            
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalPoints').textContent = totalPoints.toLocaleString();
+            document.getElementById('pendingPayments').textContent = pendingPayments;
+            document.getElementById('todayEarnings').textContent = '0'; // Will calculate
+        }
+
+        // ===== AD SETTINGS =====
+        function loadAdSettings() {
+            document.getElementById('rewardedScore').value = adSettings.rewardedScore;
+            document.getElementById('interstitialScore').value = adSettings.interstitialScore;
+            document.getElementById('bannerScore').value = adSettings.bannerScore;
+            document.getElementById('nativeScore').value = adSettings.nativeScore;
+            document.getElementById('rewardedInterstitialScore').value = adSettings.rewardedInterstitialScore;
+            document.getElementById('scoreToPoints').value = adSettings.scoreToPoints;
+            document.getElementById('contactInfo').value = adSettings.contactInfo;
+            document.getElementById('dailyLimit').value = adSettings.dailyLimit;
+        }
+
+        function saveAdSettings() {
+            adSettings.rewardedScore = parseFloat(document.getElementById('rewardedScore').value) || 0;
+            adSettings.interstitialScore = parseFloat(document.getElementById('interstitialScore').value) || 0;
+            adSettings.bannerScore = parseFloat(document.getElementById('bannerScore').value) || 0;
+            adSettings.nativeScore = parseFloat(document.getElementById('nativeScore').value) || 0;
+            adSettings.rewardedInterstitialScore = parseFloat(document.getElementById('rewardedInterstitialScore').value) || 0;
+            adSettings.scoreToPoints = parseInt(document.getElementById('scoreToPoints').value) || 0;
+            
+            showMessage('✅ Ad settings saved successfully!', 'success', 'adSettingsMessage');
+            
+            // Save to localStorage (for demo)
+            localStorage.setItem('adSettings', JSON.stringify(adSettings));
+        }
+
+        // ===== USER MANAGEMENT =====
+        function loadUsers() {
+            const usersList = document.getElementById('usersList');
+            usersList.innerHTML = '';
+            
+            users.forEach(user => {
+                // Calculate points from score if conversion rate exists
+                if (adSettings.scoreToPoints > 0) {
+                    user.points = Math.floor((user.score / 1000) * adSettings.scoreToPoints);
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${user.username}</strong></td>
+                    <td>${user.email}</td>
+                    <td><span class="coin-balance">${user.points}</span></td>
+                    <td>${user.score.toFixed(2)}</td>
+                    <td>${user.joinDate}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn add-btn" onclick="showAdjustModal('${user.id}', 'add')">➕</button>
+                            <button class="action-btn deduct-btn" onclick="showAdjustModal('${user.id}', 'deduct')">➖</button>
+                        </div>
+                    </td>
+                `;
+                usersList.appendChild(row);
+            });
+            
+            loadDashboard();
+        }
+
+        function searchUsers() {
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#usersList tr');
+            
+            rows.forEach(row => {
+                const username = row.cells[0].textContent.toLowerCase();
+                const email = row.cells[1].textContent.toLowerCase();
+                const show = username.includes(searchTerm) || email.includes(searchTerm);
+                row.style.display = show ? '' : 'none';
+            });
+        }
+
+        // ===== POINTS ADJUSTMENT =====
+        function showAdjustModal(userId, action) {
+            currentEditingUser = users.find(u => u.id === userId);
+            if (!currentEditingUser) return;
+            
+            document.getElementById('modalUser').value = currentEditingUser.username;
+            document.getElementById('modalCurrentPoints').value = currentEditingUser.points;
+            document.getElementById('modalAction').value = action;
+            document.getElementById('modalAmount').value = '';
+            document.getElementById('modalReason').value = '';
+            document.getElementById('modalPassword').value = '';
+            document.getElementById('modalMessage').style.display = 'none';
+            
+            document.getElementById('adjustModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('adjustModal').style.display = 'none';
+            currentEditingUser = null;
+        }
+
+        function confirmAdjustment() {
+            const action = document.getElementById('modalAction').value;
+            const amount = parseInt(document.getElementById('modalAmount').value);
+            const reason = document.getElementById('modalReason').value;
+            const password = document.getElementById('modalPassword').value;
+            const messageDiv = document.getElementById('modalMessage');
+            
+            // Validation
+            if (!amount || amount <= 0) {
+                showMessage('Please enter valid amount', 'error', 'modalMessage');
+                return;
+            }
+            
+            if (action === 'deduct' && amount > currentEditingUser.points) {
+                showMessage('Cannot deduct more than user has', 'error', 'modalMessage');
+                return;
+            }
+            
+            if (!reason.trim()) {
+                showMessage('Please enter reason', 'error', 'modalMessage');
+                return;
+            }
+            
+            if (password !== 'admin123') {
+                showMessage('Invalid admin password', 'error', 'modalMessage');
+                return;
+            }
+            
+            // Update points
+            if (action === 'add') {
+                currentEditingUser.points += amount;
+            } else {
+                currentEditingUser.points -= amount;
+            }
+            
+            // Record transaction
+            const transaction = {
+                id: Date.now().toString(),
+                userId: currentEditingUser.id,
+                username: currentEditingUser.username,
+                type: action === 'add' ? 'admin_add' : 'admin_deduct',
+                scoreChange: 0,
+                pointsChange: action === 'add' ? amount : -amount,
+                description: reason,
+                timestamp: new Date().toISOString()
+            };
+            
+            allTransactions.push(transaction);
+            currentEditingUser.transactions.push(transaction);
+            
+            // Update UI
+            loadUsers();
+            loadDashboard();
+            
+            showMessage(✅ ${action === 'add' ? 'Added' : 'Deducted'} ${amount} points successfully!, 'success', 'modalMessage');
+            
+            setTimeout(() => {
+                closeModal();
+            }, 2000);
+        }
+
+        // ===== PAYMENT REQUESTS =====
+        function loadPaymentRequests() {
+            // Will be implemented when app sends requests
+        }
+
+        // ===== SYSTEM SETTINGS =====
+        function saveSystemSettings() {
+            const newPassword = document.getElementById('adminPassword').value;
+            adSettings.contactInfo = document.getElementById('contactInfo').value;
+            adSettings.dailyLimit = parseInt(document.getElementById('dailyLimit').value) || 0;
+            
+            localStorage.setItem('adSettings', JSON.stringify(adSettings));
+            showMessage('✅ System settings saved!', 'success');
+        }
+
+        // ===== UTILITY FUNCTIONS =====
+        function showMessage(text, type, elementId = null) {
+            const messageDiv = elementId ? document.getElementById(elementId) : 
+                document.querySelector('.message:not([id])') || 
+                document.getElementById('usersMessage');
+            
+            messageDiv.textContent = text;
+            messageDiv.className = message ${type};
+            messageDiv.style.display = 'block';
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        function exportAllData() {
+            const data = {
+                users: users,
+                adSettings: adSettings,
+                transactions: allTransactions,
+                paymentRequests: paymentRequests,
+                exportDate: new Date().toISOString()
+            };
+            
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = admin_backup_${new Date().toISOString().split('T')[0]}.json;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showMessage('✅ All data exported successfully!', 'success');
+        }
+
+        // ===== INITIALIZE =====
+        window.onload = function() {
+            // Load saved settings from localStorage
+            const savedSettings = localStorage.getItem('adSettings');
+            if (savedSettings) {
+                adSettings = JSON.parse(savedSettings);
+            }
+        };
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('adjustModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>
